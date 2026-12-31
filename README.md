@@ -45,7 +45,7 @@ pdflatex -halt-on-error Reflecting_Queens.tex
 ## Citation
 
 Le-Marechal, Gerard (2026). *A Solution to the Reflecting Queens Problem*.
-Zenodo. https://doi.org/10.5281/zenodo.25831570
+Zenodo. https://doi.org/10.5281/zenodo.25831571
 
 ## Use of AI
 
