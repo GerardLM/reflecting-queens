@@ -1,0 +1,664 @@
+% A Solution to the Reflecting Queens Problem
+% Compile twice with pdfLaTeX. All seven figures are drawn in this file.
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=15.5mm,right=15.5mm,top=16mm,bottom=14mm,headsep=5mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,tikz,microtype,fancyhdr}
+\usepackage{colortbl}
+\newcommand{\thd}[1]{\textcolor{white}{\small\sffamily\bfseries #1}}
+\newcommand{\ordcell}[1]{\cellcolor{ink!10}\textcolor{ink}{\bfseries #1}}
+\usepackage{booktabs,multirow}
+\usepackage[british]{babel}
+\usepackage[hidelinks]{hyperref}
+\title{A Solution to the Reflecting Queens Problem}
+\author{Gerard Le-Marechal}
+\date{31 Dec 2026}
+\hypersetup{pdftitle={A Solution to the Reflecting Queens Problem},pdfauthor={Gerard Le-Marechal}}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{empty}%
+  {\centering{\LARGE\bfseries\@title\par}\vspace{1pt}%
+  {\large\@author}\quad{\color{ink}\(\cdot\)}\quad{\large\@date}\par}%
+  \smallskip}
+\makeatother
+\newcommand{\artpad}{4pt}
+\newcommand{\frameart}[1]{%
+  \begingroup\setlength{\fboxsep}{\artpad}\setlength{\fboxrule}{.55pt}%
+  \fcolorbox{ink!65}{white}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+    \centering #1\par
+    \end{minipage}}%
+  \endgroup}
+\newcommand{\spacingforpage}[2]{%
+  \setlength{\parskip}{#1pt plus .3pt minus .4pt}%
+  \setlength{\abovedisplayskip}{#2pt plus .5pt minus .5pt}%
+  \setlength{\belowdisplayskip}{#2pt plus .5pt minus .5pt}%
+  \setlength{\abovedisplayshortskip}{3pt}%
+  \setlength{\belowdisplayshortskip}{3pt}}
+\definecolor{ink}{HTML}{105963}
+\definecolor{warm}{HTML}{984318}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}\scshape A Solution to the Reflecting Queens Problem}
+\fancyhead[R]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.4pt plus .6pt minus .5pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\finishproof}{\unskip\nobreak\hfill\(\square\)}
+\newcommand{\figtext}[2]{\par\begingroup\small\textbf{Figure #1.} #2\par\endgroup}
+\newcommand{\entry}[2]{\par\hangindent=2.1em\noindent\makebox[2.1em][l]{[#1]}#2}
+\newcommand{\nextleaf}{\clearpage}
+\raggedbottom
+% The conjecture boards are indexed upwards from the reflecting edge.
+% The column lists in the drawings are read from the top down.
+\newcommand{\piece}[2]{%
+  \begin{scope}[shift={(#1,#2)},scale=.89]
+  \fill (0,-.39) -- (-.33,-.39) -- (-.33,-.32)
+    -- (-.23,-.23) -- (-.29,-.10) -- (-.43,.22)
+    -- (-.23,.05) -- (-.25,.31) -- (-.09,.08)
+    -- (0,.38) -- (.09,.08) -- (.25,.31) -- (.23,.05)
+    -- (.43,.22) -- (.29,-.10) -- (.23,-.23)
+    -- (.33,-.32) -- (.33,-.39) -- cycle;
+  \foreach \X/\Y in {-.43/.22,-.25/.31,0/.38,.25/.31,.43/.22}
+    \fill (\X,\Y) circle[radius=.055];
+  \draw[white,line width=.23pt] (-.28,-.30)--(.28,-.30);
+  \end{scope}}
+\newcommand{\board}[4]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \foreach \R in {1,...,#3}{
+    \foreach \C in {1,...,#3}{
+      \ifodd\numexpr\R+\C\relax
+        \fill[ink!12] (\C-1,\R-1) rectangle ++(1,1);
+      \fi}}
+  \draw[black!45,line width=.35pt](0,0) rectangle (#3,#3);
+  \draw[ink,line width=1.15pt](0,0)--(#3,0);
+  \foreach \Y [count=\I from 1] in {#4}{
+    \ifnum\Y>0\relax
+       \piece{\Y-.5}{#3-\I+.5}
+    \fi}
+  \end{scope}}
+\newcommand{\fixedpair}[1]{%
+  \begin{scope}[shift={(#1,0)}]
+    \foreach \C/\R in {3/11,14/13}{
+      \draw[warm,very thick] (\C-1,\R-1) rectangle ++(1,1);
+      \begin{scope}[color=warm]\piece{\C-.5}{\R-.5}\end{scope}}
+  \end{scope}}
+\newcommand{\allcounts}{%
+\begin{tikzpicture}[x=2.8mm,y=2.8mm]
+\node[anchor=west,inner sep=0] at (0,18.8) {$R(7)=2$};
+\node[anchor=west,inner sep=0] at (9,18.8) {$R(8)=10$};
+\board{0}{9.5}{7}{4,6,1,3,5,7,2}
+\board{9}{9}{8}{5,7,4,1,3,8,6,2}
+\board{18}{9}{8}{3,6,4,1,8,5,7,2}
+\board{27}{9}{8}{6,2,7,1,4,8,5,3}
+\board{36}{9}{8}{5,7,2,6,3,1,8,4}
+\board{45}{9}{8}{3,6,2,7,5,1,8,4}
+\board{0}{0.5}{7}{4,2,7,5,3,1,6}
+\board{9}{0}{8}{4,2,5,8,6,1,3,7}
+\board{18}{0}{8}{6,3,5,8,1,4,2,7}
+\board{27}{0}{8}{3,7,2,8,5,1,4,6}
+\board{36}{0}{8}{4,2,7,3,6,8,1,5}
+\board{45}{0}{8}{6,3,7,2,4,8,1,5}
+\node[font=\small] at (26.5,-1.9) {Each lower board is the left--right reflection of the board above it.};
+\end{tikzpicture}}
+\newcommand{\twopieces}{%
+\begin{tikzpicture}[x=2.8mm,y=2.8mm]
+\node[font=\small] at (7.5,16.95) {Two fixed queens};
+\node[font=\small] at (26.5,16.95) {A configuration of 15 queens};
+\board{0}{0}{15}{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+\board{19}{0}{15}{8,4,14,1,3,7,13,11,9,5,15,2,12,10,6}
+\fixedpair{0}\fixedpair{19}
+\node at (16.5,7.5) {$\longrightarrow$};
+\foreach \D in {0,19}{
+  \node[font=\footnotesize,text=ink] at (\D+7.5,-1) {Reflecting edge};
+  \foreach \V in {1,...,15}{
+    \node[font=\tiny,text=black!75,inner sep=0] at (\D+\V-.5,15.48) {\V};
+    \node[font=\tiny,text=black!75,inner sep=0] at (\D-.67,\V-.5) {\V};}}
+\end{tikzpicture}}
+
+\newcommand{\pairgrow}[3]{{\color{ink}\(\mathsf{#1+#2}t\)}\enspace\(\mathtt{#3}\)}
+\newcommand{\grow}[3]{\makebox[3.95em][r]{\color{ink}\(\mathsf{#1+#2}t\)}\enspace\(\mathtt{#3}\)}
+\newcommand{\fixed}[2]{\makebox[1.8em][r]{\color{ink}\(\mathsf{#1}\)}\enspace\(\mathtt{#2}\)}
+
+\newcommand{\statement}[2]{\par\noindent\begingroup\setlength{\fboxsep}{4pt}\setlength{\fboxrule}{.65pt}%
+\fcolorbox{ink}{ink!3}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textcolor{ink}{\bfseries #1.}\enspace #2}}\endgroup\par\vspace{3pt}}
+\newcommand{\claimbox}[2]{\noindent\begingroup\setlength{\fboxsep}{3pt}\setlength{\fboxrule}{.6pt}%
+\fcolorbox{ink}{ink!3}{\parbox[c][20pt][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering
+\textcolor{ink}{\bfseries Conjecture #1.}\enspace #2}}\endgroup\par}
+\definecolor{rqteal}{RGB}{18,92,102}
+\definecolor{rqorange}{RGB}{166,72,20}
+\begin{document}
+\spacingforpage{.9}{1.5}\setlength{\smallskipamount}{1pt}\setlength{\medskipamount}{3pt}
+\maketitle
+\textbf{Abstract.} In 1963, Slater conjectured that the integers $1,\ldots,n$ can be paired with $n+1,\ldots,2n$ so that all $2n$ sums and positive differences are distinct if and only if $n\notin\{2,3,6\}$. In 1967, Klarner showed that this is equivalent to the existence of a reflecting $n$-queens configuration. In 2025, Dai and Kelly established the conjecture for all sufficiently large $n$. We give an elementary constructive proof for all $n$.
+
+\topic{1. The reflecting edge}
+\begin{minipage}[c]{.575\linewidth}
+Let $p$ be a permutation of $1,\ldots,n$. Place queens at $(x,p_x)$ on an $n\times n$ board with a mirror along row zero. Index a diagonal by its column at row zero. The two \emph{diagonal indices} of $(x,p_x)$ are
+\[
+                         p_x-x,\qquad p_x+x .
+\]
+A common index gives a direct attack for equal slopes and a reflected attack for opposite slopes. Thus the queens are non-attacking exactly when all $2n$ indices are distinct.
+
+\smallskip
+Pair $x$ with $n+p_x$. Subtracting $n$ from the positive difference and the sum gives these same two indices.
+\end{minipage}\hfill
+\begin{minipage}[c]{.39\linewidth}
+\frameart{%
+\begin{tikzpicture}[x=7.5mm,y=-7.5mm,font=\small]
+\foreach \x in {0,...,7} \draw[black!20,thin] (\x+.5,.0)--++(0,3.5);
+\foreach \y in {0,...,3} \draw[black!20,thin] (.5,\y+.5)--++(7,0);
+\draw[ink,very thick] (.3,0)--(7.7,0);
+\draw[ink,line width=.92pt] (1,3)--(4,0)--(6,2);
+\foreach \x/\y in {1/3,3/1,6/2} \filldraw[draw=white,fill=ink,line width=.7pt] (\x,\y)circle(3.15pt);
+\fill[white,draw=ink,line width=.85pt] (4,0)circle(2.1pt);
+\foreach \x in {1,...,7}\node[above,text=black!72] at (\x,-.04){$\x$};
+\foreach \y in {1,2,3}\node[left] at (.42,\y){$\y$};
+\end{tikzpicture}%
+}
+\par\vspace{3.3pt}\figtext{1}{Three queens share index 4. The left pair attack directly, the upper pair by reflection.}
+\end{minipage}
+
+\smallskip
+Shen and Shen~[1] asked the unrestricted pairing question for $n\ge3$. Slater~[2] required each pair to cross the midpoint and noted the exceptions $2,3,6$~[5, Section 1.1]. Klarner~[3] solved orders $4,5,7,8$, Sebastian~[4] orders 9 through 27, and Dai and Kelly~[5, Theorem 1.2] all sufficiently large orders.
+
+\statement{Theorem}{\emph{A reflecting configuration of order $n$ exists if and only if $n\notin\{2,3,6\}$.}}
+
+\textbf{Necessity.} Queens in rows $i<j$ are non-attacking exactly when $|p_j-p_i|\notin\{0,j-i,j+i\}$. This excludes orders 2 and 3. At order 6 take $p_1\le3$ by reflection and try each permitted column in turn. The prefixes $1362,1625,1642,2413,2631,3142,3524$ yield only $24135,26314,31425,35241,35246$. None extends.
+
+\begingroup\spaceskip=2.9pt plus 1.65pt minus 1.1pt\relax\looseness=-1 For sufficiency we separate indices by their residues. Figure 2 illustrates the idea modulo five. The proof uses modulo four. Each $(x,y)$ gives five queens at $(5x+u,5y+v-1)$. Both $v-u$ and $v+u$ run through $\{-6,-2,0,1,2\}$, a complete residue system modulo five, so each new index $5(y\pm x)+(v\pm u)-1$ determines its parent. The triangles fill the vacant rows and columns. Their eight distinct indices would come from parent indices $1,18,35$, all absent from the parent board.\par\endgroup
+
+\begingroup\renewcommand{\artpad}{1.5pt}
+\frameart{%
+\begin{tikzpicture}[font=\small]
+\def\parent{4,13,7,17,12,14,2,6,3,16,8,11,15,10,1,9,5}
+\begin{scope}[x=2.15mm,y=-2.15mm]
+\draw[black!22,step=2.15mm] (0,0) grid (17,17);
+\foreach \y [count=\i] in \parent \fill[ink] (\y-.5,\i-.5) circle(1.75pt);
+\draw[ink,thick] (16.5,3.5) circle(3.8pt);
+\node at (8.5,-2.1) {$n=17$};
+\end{scope}
+\draw[->,ink,thick](3.86,-1.83)--(4.51,-1.83);
+\begin{scope}[shift={(4.72,.80)},x=.59mm,y=-.59mm]
+\draw[black!55] (.5,.5) rectangle (89.5,89.5);
+\foreach \x in {5,10,...,85} \draw[black!13] (\x-.5,.5)--(\x-.5,89.5) (.5,\x-.5)--(89.5,\x-.5);
+\foreach \y [count=\i] in \parent {
+\foreach \u/\v in {-4/-2,-1/-1,2/0,3/-3} \fill[ink] (5*\y+\v-1,5*\i+\u) circle(1.09pt);
+\draw[black,line width=.7pt] (5*\y-.84,5*\i-.84) rectangle (5*\y+.84,5*\i+.84);}
+\foreach \i/\y in {2/89,3/86,86/88,89/87} \fill (\y,\i-1.62)--++(-1.59,2.85)--++(3.18,0)--cycle;
+\draw[ink,line width=.6pt] (80,14.9) rectangle (86,24.1);
+\node at (45,-6.5) {$5\cdot17+4$};
+\end{scope}
+\draw[black!42] (9.794,-.079)--(11.23,.46)--(11.95,.46)
+ (9.794,-.622)--(11.23,-4.1)--(11.95,-4.1);
+\begin{scope}[shift={(11.95,.46)},x=5.7mm,y=-5.7mm]
+\draw[black!30,step=5.7mm] (0,0) grid (5,8);
+\foreach \v in {-3,...,1}\node at (\v+3.5,-.55){$\v$};
+\foreach \u in {-4,...,3}\node[right] at (5.02,\u+4.5){$\u$};
+\foreach \u/\v in {-4/-2,-1/-1,2/0,3/-3}\fill[ink](\v+3.5,\u+4.5)circle(3.1pt);
+\draw[line width=1pt](4.3,4.30)rectangle(4.70,4.70);
+\end{scope}
+\end{tikzpicture}%
+}\endgroup
+\figtext{2}{From 17 to 89. The inset shows the five offsets for the circled queen at $(4,17)$, measured from $(20,85)$ before shifting one column left. Each parent gives four discs and one square. The triangles are $(2,89),(3,86),(86,88),(89,87)$.}
+
+\topic{2. A parametric construction}
+Interval lengths stay fixed or grow with $t$. Moving three rows and one column changes one diagonal index by two and the other by four, in absolute value. Both changes preserve parity, and the change of four preserves the residue modulo four. Group rows modulo three, starting at $1,2,3$. Partition the columns into intervals alphabetically, skipping absent letters. In each row class take the intervals as written, in increasing column order for upper case and decreasing for lower case. Write $\mathtt X_b^d$ for length $b+dt$ and $\mathtt X_b$ for fixed length $b$, where $t$ is a nonnegative integer.
+
+For example, $\mathtt{G_5^6/b_1^2 F_1 C_2^4/I_2^4 D_2^2}$ has initial lengths $1,2,2,1,5,2$ in alphabetical order. Each class gains six queens when $t$ increases by one, giving orders $13+18t$ (Figure 3).
+
+Interval $\mathtt X$ of length $w$ gives queens $(x+3k,y+\sigma k)$ for $0\le k<w$, with $\sigma=1$ for upper case and $-1$ for lower case. Write $(u,v)$ for the last queen. The index progressions $X,X'$ have steps $3-\sigma,3+\sigma$ and ranges
+\[
+ X:\ [v-u,y-x],\qquad X':\ [y+x,v+u].\qquad\text{In particular, the gap from }X\text{ to }X'\text{ is }2x.
+\]
+Opposite parity, disjoint ranges or disjoint residue sets modulo four separate two progressions. Write $U<V$ if the gap $\min V-\max U$ is positive. In chains, juxtaposition denotes $<$. In a bracket $[U\mid V]$ the two sides may overlap in range but differ by two modulo four. Each side consists of progressions of step four or singletons for all $t$. \par
+A \emph{branch} of a chain takes one side of each bracket. Compare both sides with the surrounding terms. Insert any excluded index as a singleton of its parity.
+\par
+\newpage\setlength{\smallskipamount}{3pt plus 1pt minus 1pt}\setlength{\medskipamount}{6pt plus 2pt minus 2pt}\spacingforpage{1.35}{3}
+\begin{minipage}[t]{.46\linewidth}\vspace{0pt}
+\frameart{\centering
+\begin{tikzpicture}[x=2.8mm,y=-2.8mm]
+\fill[ink!3](0,0)rectangle(13,13);
+\draw[step=1,black!19,very thin](0,0)grid(13,13);
+\draw[ink!60](0,0)rectangle(13,13);
+\draw[ink,thick](0,0)--(13,0);
+\draw[ink!65,line width=.7pt](6.5,0.5)--(7.5,3.5);
+\draw[ink!65,line width=.7pt](11.5,2.5)--(12.5,5.5);
+\draw[ink!65,line width=.7pt](7.5,3.5)--(8.5,6.5);
+\draw[ink!65,line width=.7pt](8.5,6.5)--(9.5,9.5);
+\draw[warm!65,line width=.7pt](1.5,7.5)--(2.5,10.5);
+\draw[ink!65,line width=.7pt](3.5,8.5)--(4.5,11.5);
+\draw[ink!65,line width=.7pt](9.5,9.5)--(10.5,12.5);
+\fill[ink](6.5,0.5)circle[radius=2.2pt];
+\fill[warm](0.5,1.5)circle[radius=2.2pt];
+\fill[ink](11.5,2.5)circle[radius=2.2pt];
+\fill[ink](7.5,3.5)circle[radius=2.2pt];
+\fill[warm](5.5,4.5)circle[radius=2.2pt];
+\fill[ink](12.5,5.5)circle[radius=2.2pt];
+\fill[ink](8.5,6.5)circle[radius=2.2pt];
+\fill[warm](1.5,7.5)circle[radius=2.2pt];
+\fill[ink](3.5,8.5)circle[radius=2.2pt];
+\fill[ink](9.5,9.5)circle[radius=2.2pt];
+\fill[warm](2.5,10.5)circle[radius=2.2pt];
+\fill[ink](4.5,11.5)circle[radius=2.2pt];
+\fill[ink](10.5,12.5)circle[radius=2.2pt];
+\end{tikzpicture}\hfill\begin{tikzpicture}[x=1.26mm,y=-1.26mm]
+\fill[ink!3](0,0)rectangle(31,31);
+\draw[step=1,black!19,very thin](0,0)grid(31,31);
+\draw[ink!60](0,0)rectangle(31,31);
+\draw[ink,thick](0,0)--(31,0);
+\draw[ink!65,line width=.7pt](14.5,0.5)--(15.5,3.5);
+\draw[warm!65,line width=.7pt](2.5,1.5)--(1.5,4.5);
+\draw[ink!65,line width=.7pt](25.5,2.5)--(26.5,5.5);
+\draw[ink!65,line width=.7pt](15.5,3.5)--(16.5,6.5);
+\draw[warm!65,line width=.7pt](1.5,4.5)--(0.5,7.5);
+\draw[ink!65,line width=.7pt](26.5,5.5)--(27.5,8.5);
+\draw[ink!65,line width=.7pt](16.5,6.5)--(17.5,9.5);
+\draw[ink!65,line width=.7pt](27.5,8.5)--(28.5,11.5);
+\draw[ink!65,line width=.7pt](17.5,9.5)--(18.5,12.5);
+\draw[ink!65,line width=.7pt](28.5,11.5)--(29.5,14.5);
+\draw[ink!65,line width=.7pt](18.5,12.5)--(19.5,15.5);
+\draw[warm!65,line width=.7pt](3.5,13.5)--(4.5,16.5);
+\draw[ink!65,line width=.7pt](29.5,14.5)--(30.5,17.5);
+\draw[ink!65,line width=.7pt](19.5,15.5)--(20.5,18.5);
+\draw[warm!65,line width=.7pt](4.5,16.5)--(5.5,19.5);
+\draw[ink!65,line width=.7pt](20.5,18.5)--(21.5,21.5);
+\draw[warm!65,line width=.7pt](5.5,19.5)--(6.5,22.5);
+\draw[ink!65,line width=.7pt](9.5,20.5)--(10.5,23.5);
+\draw[ink!65,line width=.7pt](21.5,21.5)--(22.5,24.5);
+\draw[warm!65,line width=.7pt](6.5,22.5)--(7.5,25.5);
+\draw[ink!65,line width=.7pt](10.5,23.5)--(11.5,26.5);
+\draw[ink!65,line width=.7pt](22.5,24.5)--(23.5,27.5);
+\draw[warm!65,line width=.7pt](7.5,25.5)--(8.5,28.5);
+\draw[ink!65,line width=.7pt](11.5,26.5)--(12.5,29.5);
+\draw[ink!65,line width=.7pt](23.5,27.5)--(24.5,30.5);
+\fill[ink](14.5,0.5)circle[radius=1.48pt];
+\fill[warm](2.5,1.5)circle[radius=1.48pt];
+\fill[ink](25.5,2.5)circle[radius=1.48pt];
+\fill[ink](15.5,3.5)circle[radius=1.48pt];
+\fill[warm](1.5,4.5)circle[radius=1.48pt];
+\fill[ink](26.5,5.5)circle[radius=1.48pt];
+\fill[ink](16.5,6.5)circle[radius=1.48pt];
+\fill[warm](0.5,7.5)circle[radius=1.48pt];
+\fill[ink](27.5,8.5)circle[radius=1.48pt];
+\fill[ink](17.5,9.5)circle[radius=1.48pt];
+\fill[warm](13.5,10.5)circle[radius=1.48pt];
+\fill[ink](28.5,11.5)circle[radius=1.48pt];
+\fill[ink](18.5,12.5)circle[radius=1.48pt];
+\fill[warm](3.5,13.5)circle[radius=1.48pt];
+\fill[ink](29.5,14.5)circle[radius=1.48pt];
+\fill[ink](19.5,15.5)circle[radius=1.48pt];
+\fill[warm](4.5,16.5)circle[radius=1.48pt];
+\fill[ink](30.5,17.5)circle[radius=1.48pt];
+\fill[ink](20.5,18.5)circle[radius=1.48pt];
+\fill[warm](5.5,19.5)circle[radius=1.48pt];
+\fill[ink](9.5,20.5)circle[radius=1.48pt];
+\fill[ink](21.5,21.5)circle[radius=1.48pt];
+\fill[warm](6.5,22.5)circle[radius=1.48pt];
+\fill[ink](10.5,23.5)circle[radius=1.48pt];
+\fill[ink](22.5,24.5)circle[radius=1.48pt];
+\fill[warm](7.5,25.5)circle[radius=1.48pt];
+\fill[ink](11.5,26.5)circle[radius=1.48pt];
+\fill[ink](23.5,27.5)circle[radius=1.48pt];
+\fill[warm](8.5,28.5)circle[radius=1.48pt];
+\fill[ink](12.5,29.5)circle[radius=1.48pt];
+\fill[ink](24.5,30.5)circle[radius=1.48pt];
+\end{tikzpicture}}
+\figtext{3}{Orders 13 and 31 from the first row of Table 1 with $\alpha=\beta=0$. The middle class (orange) grows from $1,6,2,3$ to $3,2,1,14,4,5,6,7,8,9$.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.515\linewidth}\vspace{0pt}
+
+\begingroup\statement{Lemma}{\emph{Fix an interval arrangement with positive initial lengths and even nonnegative increments. Suppose it fills the initial board and all three row classes grow equally. Arrange all progressions and any excluded indices (affine in $t$ with even slope) in two parity chains valid at $t=0$. If in each chain the endpoint slopes agree modulo four and are nondecreasing along each branch, then every $t\ge0$ gives a reflecting configuration avoiding the excluded indices.}}\endgroup
+
+\textit{Proof.} Equal growth preserves the class sizes. All endpoints are affine with even slopes, so parities persist. No gap shrinks. Within each chain all endpoints shift by the same amount modulo four. Since each bracket consists of progressions of step four or singletons, its two sides remain two apart modulo four. Hence all indices remain distinct.\finishproof
+
+\end{minipage}
+
+\smallskip
+\begin{minipage}[t]{.49\linewidth}
+\frameart{\resizebox{!}{109pt}{\begin{tikzpicture}[x=2.8mm,y=-2.8mm,line cap=round]
+\foreach \i in {0,...,13}{\draw[gray!30,line width=.25pt] (\i+.5,0)--(\i+.5,13.5) (.5,\i+.5)--(13.5,\i+.5);}
+\fill[gray!55] (1,2) circle[radius=.2];
+\fill[gray!55] (12,3) circle[radius=.2];
+\fill[gray!55] (6,5) circle[radius=.2];
+\fill[gray!55] (13,6) circle[radius=.2];
+\fill[gray!55] (4,9) circle[radius=.2];
+\fill[gray!55] (5,12) circle[radius=.2];
+\draw[rqteal,line width=.6pt] (2,8)--(10,0);
+\fill[rqteal] (2,8) circle[radius=.3];
+\draw[rqteal,line width=.6pt] (3,11)--(14,0);
+\fill[rqteal] (3,11) circle[radius=.3];
+\draw[rqorange,line width=.6pt,dash pattern=on 2.2pt off 1.4pt] (7,1)--(8,0);
+\fill[rqorange] (7,1) circle[radius=.3];
+\draw[rqorange,line width=.6pt,dash pattern=on 2.2pt off 1.4pt] (8,4)--(12,0);
+\fill[rqorange] (8,4) circle[radius=.3];
+\draw[rqorange,line width=.6pt,dash pattern=on 2.2pt off 1.4pt] (9,7)--(16,0);
+\fill[rqorange] (9,7) circle[radius=.3];
+\draw[rqorange,line width=.6pt,dash pattern=on 2.2pt off 1.4pt] (10,10)--(20,0);
+\fill[rqorange] (10,10) circle[radius=.3];
+\draw[rqorange,line width=.6pt,dash pattern=on 2.2pt off 1.4pt] (11,13)--(24,0);
+\fill[rqorange] (11,13) circle[radius=.3];
+\draw[rqteal,line width=1pt] (0,0)--(25.5,0);
+\filldraw[draw=rqteal,fill=white,line width=.7pt] (10,0) circle[radius=.27];
+\node[rqteal,font=\footnotesize,inner sep=0pt,anchor=south] at (10,-.6) {$10$};
+\filldraw[draw=rqteal,fill=white,line width=.7pt] (14,0) circle[radius=.27];
+\node[rqteal,font=\footnotesize,inner sep=0pt,anchor=south] at (14,-.6) {$14$};
+\filldraw[draw=rqorange,fill=white,line width=.7pt] (8,0) circle[radius=.27];
+\node[rqorange,font=\footnotesize,inner sep=0pt,anchor=south] at (8,-.6) {$8$};
+\filldraw[draw=rqorange,fill=white,line width=.7pt] (12,0) circle[radius=.27];
+\node[rqorange,font=\footnotesize,inner sep=0pt,anchor=south] at (12,-.6) {$12$};
+\filldraw[draw=rqorange,fill=white,line width=.7pt] (16,0) circle[radius=.27];
+\node[rqorange,font=\footnotesize,inner sep=0pt,anchor=south] at (16,-.6) {$16$};
+\filldraw[draw=rqorange,fill=white,line width=.7pt] (20,0) circle[radius=.27];
+\node[rqorange,font=\footnotesize,inner sep=0pt,anchor=south] at (20,-.6) {$20$};
+\filldraw[draw=rqorange,fill=white,line width=.7pt] (24,0) circle[radius=.27];
+\node[rqorange,font=\footnotesize,inner sep=0pt,anchor=south] at (24,-.6) {$24$};
+\node[rqorange,anchor=west,font=\footnotesize] at (17.2,9.2) {$G'\equiv 0\pmod 4$};
+\node[rqteal,anchor=west,font=\footnotesize] at (17.2,11.2) {$C'\equiv 2\pmod 4$};
+\end{tikzpicture}}}
+\figtext{4}{At order 13 the rising diagonals of $\mathtt C$ and $\mathtt G$ meet the mirror at $C'$ and $G'$. Their ranges overlap but their residues modulo four differ.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\frameart{\resizebox{\linewidth}{109pt}{\begin{tikzpicture}[x=.7mm,y=-13.5mm]
+\fill[rqteal,opacity=.16] (-7.6,0)--(-17.6,1)--(-27.6,2)--(-16.4,2)--(-10.4,1)--(-4.4,0)--cycle;
+\fill[rqteal,opacity=.16] (-1.6,0)--(-7.6,1)--(-13.6,2)--(3.6,2)--(1.6,1)--(-0.4,0)--cycle;
+\fill[gray,opacity=.16] (0.4,0)--(2.4,1)--(4.4,2)--(5.6,2)--(3.6,1)--(1.6,0)--cycle;
+\fill[rqteal,opacity=.16] (2.4,0)--(4.4,1)--(6.4,2)--(15.6,2)--(9.6,1)--(3.6,0)--cycle;
+\fill[rqteal,opacity=.16] (6.4,0)--(12.4,1)--(18.4,2)--(37.6,2)--(23.6,1)--(9.6,0)--cycle;
+\fill[gray,opacity=.16] (10.4,0)--(24.4,1)--(38.4,2)--(39.6,2)--(25.6,1)--(11.6,0)--cycle;
+\fill[rqteal,opacity=.16] (12.4,0)--(30.4,1)--(48.4,2)--(69.6,2)--(43.6,1)--(17.6,0)--cycle;
+\fill[rqorange,opacity=.16] (14.4,0)--(28.4,1)--(42.4,2)--(79.6,2)--(49.6,1)--(19.6,0)--cycle;
+\node[anchor=east,font=\footnotesize] at (-29.5,0) {$13$};
+\fill[rqteal] (-7,0) circle[radius=1.2pt];
+\fill[rqteal] (-5,0) circle[radius=1.2pt];
+\fill[rqteal] (-1,0) circle[radius=1.2pt];
+\fill[gray] (1,0) circle[radius=1.2pt];
+\fill[rqteal] (3,0) circle[radius=1.2pt];
+\fill[rqteal] (7,0) circle[radius=1.2pt];
+\fill[rqteal] (9,0) circle[radius=1.2pt];
+\fill[gray] (11,0) circle[radius=1.2pt];
+\fill[rqteal] (13,0) circle[radius=1.2pt];
+\fill[rqteal] (17,0) circle[radius=1.2pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (15,0) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (19,0) circle[radius=.62pt+.45pt];
+\node[anchor=east,font=\footnotesize] at (-29.5,1) {$31$};
+\fill[rqteal] (-17,1) circle[radius=1.2pt];
+\fill[rqteal] (-15,1) circle[radius=1.2pt];
+\fill[rqteal] (-13,1) circle[radius=1.2pt];
+\fill[rqteal] (-11,1) circle[radius=1.2pt];
+\fill[rqteal] (-7,1) circle[radius=1.2pt];
+\fill[rqteal] (-3,1) circle[radius=1.2pt];
+\fill[rqteal] (1,1) circle[radius=1.2pt];
+\fill[gray] (3,1) circle[radius=1.2pt];
+\fill[rqteal] (5,1) circle[radius=1.2pt];
+\fill[rqteal] (7,1) circle[radius=1.2pt];
+\fill[rqteal] (9,1) circle[radius=1.2pt];
+\fill[rqteal] (13,1) circle[radius=1.2pt];
+\fill[rqteal] (15,1) circle[radius=1.2pt];
+\fill[rqteal] (17,1) circle[radius=1.2pt];
+\fill[rqteal] (19,1) circle[radius=1.2pt];
+\fill[rqteal] (21,1) circle[radius=1.2pt];
+\fill[rqteal] (23,1) circle[radius=1.2pt];
+\fill[gray] (25,1) circle[radius=1.2pt];
+\fill[rqteal] (31,1) circle[radius=1.2pt];
+\fill[rqteal] (35,1) circle[radius=1.2pt];
+\fill[rqteal] (39,1) circle[radius=1.2pt];
+\fill[rqteal] (43,1) circle[radius=1.2pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (29,1) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (33,1) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (37,1) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (41,1) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (45,1) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (49,1) circle[radius=.62pt+.45pt];
+\node[anchor=east,font=\footnotesize] at (-29.5,2) {$49$};
+\fill[rqteal] (-27,2) circle[radius=1.2pt];
+\fill[rqteal] (-25,2) circle[radius=1.2pt];
+\fill[rqteal] (-23,2) circle[radius=1.2pt];
+\fill[rqteal] (-21,2) circle[radius=1.2pt];
+\fill[rqteal] (-19,2) circle[radius=1.2pt];
+\fill[rqteal] (-17,2) circle[radius=1.2pt];
+\fill[rqteal] (-13,2) circle[radius=1.2pt];
+\fill[rqteal] (-9,2) circle[radius=1.2pt];
+\fill[rqteal] (-5,2) circle[radius=1.2pt];
+\fill[rqteal] (-1,2) circle[radius=1.2pt];
+\fill[rqteal] (3,2) circle[radius=1.2pt];
+\fill[gray] (5,2) circle[radius=1.2pt];
+\fill[rqteal] (7,2) circle[radius=1.2pt];
+\fill[rqteal] (9,2) circle[radius=1.2pt];
+\fill[rqteal] (11,2) circle[radius=1.2pt];
+\fill[rqteal] (13,2) circle[radius=1.2pt];
+\fill[rqteal] (15,2) circle[radius=1.2pt];
+\fill[rqteal] (19,2) circle[radius=1.2pt];
+\fill[rqteal] (21,2) circle[radius=1.2pt];
+\fill[rqteal] (23,2) circle[radius=1.2pt];
+\fill[rqteal] (25,2) circle[radius=1.2pt];
+\fill[rqteal] (27,2) circle[radius=1.2pt];
+\fill[rqteal] (29,2) circle[radius=1.2pt];
+\fill[rqteal] (31,2) circle[radius=1.2pt];
+\fill[rqteal] (33,2) circle[radius=1.2pt];
+\fill[rqteal] (35,2) circle[radius=1.2pt];
+\fill[rqteal] (37,2) circle[radius=1.2pt];
+\fill[gray] (39,2) circle[radius=1.2pt];
+\fill[rqteal] (49,2) circle[radius=1.2pt];
+\fill[rqteal] (53,2) circle[radius=1.2pt];
+\fill[rqteal] (57,2) circle[radius=1.2pt];
+\fill[rqteal] (61,2) circle[radius=1.2pt];
+\fill[rqteal] (65,2) circle[radius=1.2pt];
+\fill[rqteal] (69,2) circle[radius=1.2pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (43,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (47,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (51,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (55,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (59,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (63,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (67,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (71,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (75,2) circle[radius=.62pt+.45pt];
+\filldraw[draw=rqorange,fill=white,line width=.6pt] (79,2) circle[radius=.62pt+.45pt];
+\node[rqteal,font=\footnotesize,anchor=north] at (-22.0,2.1) {$D$};
+\node[rqteal,font=\footnotesize,anchor=north] at (-6.0,2.1) {$B$};
+\node[black!60,font=\footnotesize,anchor=north] at (4.2,2.1) {$F$};
+\node[rqteal,font=\footnotesize,anchor=north] at (11.5,2.1) {$B'$};
+\node[rqteal,font=\footnotesize,anchor=north] at (28.0,2.1) {$I$};
+\node[black!60,font=\footnotesize,anchor=north] at (39.5,2.1) {$F'$};
+\node[rqteal,font=\footnotesize,anchor=north] at (57.0,2.1) {$D'$};
+\node[rqorange,font=\footnotesize,anchor=north] at (75.0,2.1) {$I'$};
+\node[anchor=east,font=\footnotesize] at (-29.5,-.38) {$n$};
+\end{tikzpicture}}}
+\figtext{5}{All odd indices at $t=0,1,2$. Each band follows one progression. The overlapping $D'$ (solid) and $I'$ (open) remain two apart modulo four.}
+\end{minipage}
+
+\topic{3. Proof of sufficiency}
+\textbf{(i) Verification.} In Table 1 (next page) omit identically zero intervals. The class starting at $i$ has $\lfloor(n+3-i)/3\rfloor$ queens. For $x$, add three times the total length of earlier intervals in the class to its first row. For $y$, add $1$ (upper case) or $w$ (lower case) to the total length of alphabetically earlier intervals.
+
+At $13+18t$, $\mathtt C$ has $x=8+6t$, $y=2+2t$, $w=2+4t$ and $\sigma=1$. Thus $C,C'$ have ranges $[-8-12t,-6-4t]$, $[10+8t,14+24t]$. The even and odd chains have respective gaps
+\[
+  4,\,[4\mid2]\qquad\text{and}\qquad 4,2,2,4,2,\,[2+4t\mid4],
+\]
+where brackets give the gaps from the preceding term to each side (Figures 4 and 5).
+
+At $t=0$ both parity chains hold in each row, including the bracket residues. As a shortcut, a gap is positive if neither summand (column and row with its indicated sign) decreases and one increases. For slopes divide the increments by $2$ for $18t$ or $4$ for $36t$. Each class now totals $3$. At each interval boundary let $r,c$ count preceding units in class and column order respectively (reverse the column ends for lower case). The scaled index slopes are $c-3r,c+3r$. For $\mathtt C$ above, $(r,c)=(1,1),(3,3)$ give $(-2,4),(-6,12)$. Within each block of Table 1, every growing interval has the same normalised endpoint slopes wherever it occurs. Along each branch the slopes never decrease. For $36t$ all original slopes are multiples of four. For $18t$, $r+c$ has constant parity in each chain, so the lemma applies.
+
+\textbf{(ii) Corner extensions.} Three further families come from adding one corner queen. A queen can be added in a new last row and outer column exactly when $0$ or $n+1$ is unused. On the right the new indices are $0,2n+2$, with $2n+2$ beyond the old range. On the left the old indices increase by one and the new ones are $-n,n+2$, with $-n$ below the old range. Thus only $n+1$ need be absent originally. The following inequalities extend $19,22,26$ to $20,23,27$.
+\[
+ B<0<[HMH'\mid B'L],\qquad J<[J'\mid (n+1)D'H'],\qquad F<0<E .
+\]
+The gaps adjacent to the excluded indices are $(2,2+4t,4)$, $(6+4t,4)$ and $(2,2)$. At 22 the gap to $J'$ is $4$.
+
+\textbf{(iii) Remaining orders.} For $n\ge19$ the $18t$ rows of Table 1, with the extensions $23+18t$ and $27+18t$, cover $n\bmod18\in\{3,\ldots,17\}$. The remaining residues $0,1,2,18,19,20$ modulo 36 are covered from $36,37,38,54,19,20$ respectively. Table 1 also gives $13,14,15$. Order one is trivial. The remaining cases follow below.
+\par
+\noindent\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1pt,y=-1pt,every node/.style={inner sep=0pt}]
+\fill[ink!5] (0,15) rectangle (510,61.6);
+\fill[white] (0,30.55) rectangle (510,46.1);
+\fill[ink!11] (0,15) rectangle (44,61.6) (196,15) rectangle (240,61.6);
+\fill[ink] (0,0) rectangle (510,15);
+\fill[white] (192,0) rectangle (196,61.6);
+\foreach \x/\labeltext in {22/Order,118/Columns in row order,218/Order,375/Columns in row order}
+\node[white,font=\sffamily\bfseries] at (\x,7.5) {\labeltext};
+\node[ink,scale=1.19] at (22,22.75) {\textbf{4}};
+\node[anchor=west,scale=1.21] at (54,22.75) {$2\mkern9mu 4\mkern9mu 1\mkern9mu 3$};
+\node[ink,scale=1.19] at (218,22.75) {\textbf{10}};
+\node[anchor=west,scale=1.21] at (250,22.75) {$1\mkern9mu 5\mkern9mu 8\mkern9mu 10\mkern9mu 3\mkern9mu 7\mkern9mu 2\mkern9mu 4\mkern9mu 6\mkern9mu 9$};
+\node[ink,scale=1.19] at (22,38.25) {\textbf{7}};
+\node[anchor=west,scale=1.21] at (54,38.25) {$2\mkern9mu 7\mkern9mu 5\mkern9mu 3\mkern9mu 1\mkern9mu 6\mkern9mu 4$};
+\node[ink,scale=1.19] at (218,38.25) {\textbf{11}};
+\node[anchor=west,scale=1.21] at (250,38.25) {$3\mkern9mu 8\mkern9mu 11\mkern9mu 5\mkern9mu 10\mkern9mu 1\mkern9mu 6\mkern9mu 4\mkern9mu 2\mkern9mu 7\mkern9mu 9$};
+\node[ink,scale=1.19] at (22,53.75) {\textbf{8}};
+\node[anchor=west,scale=1.21] at (54,53.75) {$2\mkern9mu 7\mkern9mu 5\mkern9mu 8\mkern9mu 1\mkern9mu 4\mkern9mu 6\mkern9mu 3$};
+\node[ink,scale=1.19] at (218,53.75) {\textbf{16}};
+\node[anchor=west,scale=1.21] at (250,53.75) {$11\mkern9mu 13\mkern9mu 4\mkern9mu 2\mkern9mu 8\mkern9mu 10\mkern9mu 15\mkern9mu 1\mkern9mu 5\mkern9mu 7\mkern9mu 16\mkern9mu 14\mkern9mu 12\mkern9mu 6\mkern9mu 9\mkern9mu 3$};
+\end{tikzpicture}}\par\smallskip
+Zero is unused at $4,8,11,16$, giving $5,9,12,17$ by right extensions. At 16 the index 18 is also unused and remains so at 17, so a left extension gives 18.\finishproof
+
+\textbf{Corollary (Huff [6]).} \emph{Without the midpoint condition only $n=2$ fails.} \textit{Proof.} All three pairings fail there. For $3,6$ take $(1,5),(2,3),(4,6)$ and $(1,2),(3,9),(4,12),(5,10),(6,8),(7,11)$ respectively.\finishproof
+
+\newpage
+\spacingforpage{1}{2}\setlength{\medskipamount}{2pt}\setlength{\smallskipamount}{1pt}
+\textbf{Table 1.} In the first row take $(\alpha,\beta)=(0,0),(1,0),(1,1)$ for initial orders $13,14,15$ respectively.
+\par\smallskip
+\noindent\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1pt,y=-.946pt,every node/.style={anchor=west,inner sep=0pt}]
+\fill[ink] (0,0) rectangle (510,19);
+
+\node[white,font=\sffamily\bfseries] at (11,9.5) {Order};
+\node[white,font=\sffamily\bfseries] at (126,9.5) {Rows $1,4,7,\ldots$};
+\node[white,font=\sffamily\bfseries] at (248,9.5) {Rows $2,5,8,\ldots$};
+\node[white,font=\sffamily\bfseries] at (378,9.5) {Rows $3,6,9,\ldots$};
+\fill[ink!4] (0,19) rectangle (510,86);
+\fill[ink!9] (0,19) rectangle (115,86);
+
+\node[font=\large] at (11,28.5) {\color{ink}$13+\alpha+\beta+18t$};
+\node[font=\large] at (126,28.5) {$\mathtt{G}_{5-\beta}^{6}\mkern8mu \textcolor{black!72}{\mathtt{A}_{\beta}}$};
+\node[font=\large] at (248,28.5) {$\mathtt{b}_{1}^{2}\mkern8mu \textcolor{black!72}{\mathtt{F}_{1}}\mkern8mu \mathtt{C}_{2+\alpha}^{4}$};
+\node[font=\large] at (378,28.5) {$\mathtt{I}_{2+\alpha}^{4}\mkern8mu \mathtt{D}_{2-\alpha}^{2}\mkern8mu \textcolor{black!72}{\mathtt{H}_{\beta}}$};
+\node[font=\large] at (11,44.5) {\color{ink}$34+18t$};
+\node[font=\large] at (126,44.5) {$\mathtt{G}_{9}^{6}\mkern8mu \textcolor{black!72}{\mathtt{A}_{2}}\mkern8mu \textcolor{black!72}{\mathtt{E}_{1}}$};
+\node[font=\large] at (248,44.5) {$\mathtt{b}_{3}^{2}\mkern8mu \textcolor{black!72}{\mathtt{F}_{1}}\mkern8mu \mathtt{C}_{7}^{4}$};
+\node[font=\large] at (378,44.5) {$\mathtt{I}_{7}^{4}\mkern8mu \mathtt{D}_{2}^{2}\mkern8mu \textcolor{black!72}{\mathtt{H}_{2}}$};
+\node[font=\large] at (11,60.5) {\color{ink}$38+36t$};
+\node[font=\large] at (126,60.5) {$\mathtt{I}_{8}^{8}\mkern8mu \mathtt{D}_{5}^{4}$};
+\node[font=\large] at (248,60.5) {$\mathtt{b}_{4}^{4}\mkern8mu \mathtt{C}_{8}^{8}\mkern8mu \textcolor{black!72}{\mathtt{H}_{1}}$};
+\node[font=\large] at (378,60.5) {$\mathtt{G}_{12}^{12}$};
+\node[font=\large] at (11,76.5) {\color{ink}$54+36t$};
+\node[font=\large] at (126,76.5) {$\mathtt{b}_{6}^{4}\mkern8mu \mathtt{C}_{12}^{8}$};
+\node[font=\large] at (248,76.5) {$\mathtt{G}_{14}^{12}\mkern8mu \textcolor{black!72}{\mathtt{A}_{2}}\mkern8mu \textcolor{black!72}{\mathtt{h}_{2}}$};
+\node[font=\large] at (378,76.5) {$\mathtt{I}_{11}^{8}\mkern8mu \mathtt{D}_{7}^{4}$};
+\fill[ink!9] (0,86) rectangle (115,169);
+
+\node[font=\large] at (11,95.5) {\color{ink}$19+36t$};
+\node[font=\large] at (126,95.5) {$\mathtt{l}_{2}^{4}\mkern8mu \mathtt{D}_{4}^{8}\mkern8mu \textcolor{black!72}{\mathtt{J}_{1}}$};
+\node[font=\large] at (248,95.5) {$\mathtt{I}_{6}^{12}$};
+\node[font=\large] at (378,95.5) {$\mathtt{B}_{1}^{4}\mkern8mu \textcolor{black!72}{\mathtt{H}_{1}}\mkern8mu \mathtt{m}_{2}^{4}\mkern8mu \mathtt{g}_{2}^{4}$};
+\node[font=\large] at (11,111.5) {\color{ink}$21+18t$};
+\node[font=\large] at (126,111.5) {$\mathtt{I}_{7}^{6}$};
+\node[font=\large] at (248,111.5) {$\mathtt{B}_{2}^{2}\mkern8mu \mathtt{m}_{3}^{2}\mkern8mu \mathtt{g}_{2}^{2}$};
+\node[font=\large] at (378,111.5) {$\mathtt{l}_{2}^{2}\mkern8mu \mathtt{D}_{4}^{4}\mkern8mu \textcolor{black!72}{\mathtt{J}_{1}}$};
+\node[font=\large] at (11,127.5) {\color{ink}$29+18t$};
+\node[font=\large] at (126,127.5) {$\mathtt{l}_{4}^{2}\mkern8mu \mathtt{D}_{6}^{4}$};
+\node[font=\large] at (248,127.5) {$\mathtt{B}_{2}^{2}\mkern8mu \mathtt{m}_{5}^{2}\mkern8mu \mathtt{g}_{2}^{2}\mkern8mu \textcolor{black!72}{\mathtt{J}_{1}}$};
+\node[font=\large] at (378,127.5) {$\mathtt{I}_{9}^{6}$};
+\node[font=\large] at (11,143.5) {\color{ink}$30+18t$};
+\node[font=\large] at (126,143.5) {$\mathtt{l}_{4}^{2}\mkern8mu \mathtt{D}_{6}^{4}$};
+\node[font=\large] at (248,143.5) {$\mathtt{B}_{2}^{2}\mkern8mu \mathtt{m}_{5}^{2}\mkern8mu \mathtt{g}_{2}^{2}\mkern8mu \textcolor{black!72}{\mathtt{N}_{1}}$};
+\node[font=\large] at (378,143.5) {$\mathtt{I}_{8}^{6}\mkern8mu \textcolor{black!72}{\mathtt{j}_{2}}$};
+\node[font=\large] at (11,159.5) {\color{ink}$35+18t$};
+\node[font=\large] at (126,159.5) {$\mathtt{I}_{12}^{6}$};
+\node[font=\large] at (248,159.5) {$\mathtt{l}_{3}^{2}\mkern8mu \textcolor{black!72}{\mathtt{E}_{1}}\mkern8mu \mathtt{D}_{6}^{4}\mkern8mu \textcolor{black!72}{\mathtt{N}_{1}}\mkern8mu \textcolor{black!72}{\mathtt{F}_{1}}$};
+\node[font=\large] at (378,159.5) {$\mathtt{B}_{4}^{2}\mkern8mu \mathtt{m}_{3}^{2}\mkern8mu \textcolor{black!72}{\mathtt{H}_{2}}\mkern8mu \textcolor{black!72}{\mathtt{A}_{1}}\mkern8mu \mathtt{g}_{1}^{2}$};
+\fill[ink!4] (0,169) rectangle (510,204);
+\fill[ink!9] (0,169) rectangle (115,204);
+
+\node[font=\large] at (11,178.5) {\color{ink}$22+18t$};
+\node[font=\large] at (126,178.5) {$\mathtt{E}_{6}^{4}\mkern8mu \mathtt{D}_{1}^{2}\mkern8mu \textcolor{black!72}{\mathtt{F}_{1}}$};
+\node[font=\large] at (248,178.5) {$\mathtt{J}_{4}^{4}\mkern8mu \textcolor{black!72}{\mathtt{H}_{2}}\mkern8mu \mathtt{G}_{1}^{2}$};
+\node[font=\large] at (378,178.5) {$\mathtt{a}_{2}^{2}\mkern8mu \mathtt{C}_{5}^{4}$};
+\node[font=\large] at (11,194.5) {\color{ink}$36+36t$};
+\node[font=\large] at (126,194.5) {$\mathtt{J}_{8}^{8}\mkern8mu \textcolor{black!72}{\mathtt{H}_{1}}\mkern8mu \textcolor{black!72}{\mathtt{B}_{1}}\mkern8mu \mathtt{G}_{1}^{4}\mkern8mu \textcolor{black!72}{\mathtt{I}_{1}}$};
+\node[font=\large] at (248,194.5) {$\mathtt{E}_{8}^{8}\mkern8mu \mathtt{D}_{3}^{4}\mkern8mu \textcolor{black!72}{\mathtt{F}_{1}}$};
+\node[font=\large] at (378,194.5) {$\mathtt{a}_{3}^{4}\mkern8mu \mathtt{C}_{9}^{8}$};
+\fill[ink!9] (0,204) rectangle (115,239);
+
+\node[font=\large] at (11,213.5) {\color{ink}$25+18t$};
+\node[font=\large] at (126,213.5) {$\mathtt{G}_{6}^{4}\mkern8mu \mathtt{C}_{3}^{2}$};
+\node[font=\large] at (248,213.5) {$\mathtt{E}_{8}^{6}$};
+\node[font=\large] at (378,213.5) {$\mathtt{a}_{2}^{2}\mkern8mu \mathtt{B}_{2}^{2}\mkern8mu \mathtt{D}_{4}^{2}$};
+\node[font=\large] at (11,229.5) {\color{ink}$37+36t$};
+\node[font=\large] at (126,229.5) {$\mathtt{a}_{4}^{4}\mkern8mu \mathtt{B}_{3}^{4}\mkern8mu \mathtt{D}_{6}^{4}$};
+\node[font=\large] at (248,229.5) {$\mathtt{G}_{8}^{8}\mkern8mu \mathtt{C}_{3}^{4}\mkern8mu \textcolor{black!72}{\mathtt{F}_{1}}$};
+\node[font=\large] at (378,229.5) {$\mathtt{E}_{11}^{12}\mkern8mu \textcolor{black!72}{\mathtt{H}_{1}}$};
+\fill[ink!4] (0,239) rectangle (510,274);
+\fill[ink!9] (0,239) rectangle (115,274);
+
+\node[font=\large] at (11,248.5) {\color{ink}$26+18t$};
+\node[font=\large] at (126,248.5) {$\mathtt{E}_{6}^{4}\mkern8mu \mathtt{d}_{2}^{2}\mkern8mu \textcolor{black!72}{\mathtt{B}_{1}}$};
+\node[font=\large] at (248,248.5) {$\mathtt{A}_{3}^{2}\mkern8mu \mathtt{C}_{6}^{4}$};
+\node[font=\large] at (378,248.5) {$\mathtt{i}_{2}^{2}\mkern8mu \mathtt{j}_{4}^{2}\mkern8mu \mathtt{F}_{2}^{2}$};
+\node[font=\large] at (11,264.5) {\color{ink}$28+18t$};
+\node[font=\large] at (126,264.5) {$\mathtt{E}_{6}^{4}\mkern8mu \mathtt{d}_{2}^{2}\mkern8mu \textcolor{black!72}{\mathtt{H}_{2}}$};
+\node[font=\large] at (248,264.5) {$\mathtt{A}_{2}^{2}\mkern8mu \textcolor{black!72}{\mathtt{G}_{1}}\mkern8mu \mathtt{C}_{6}^{4}$};
+\node[font=\large] at (378,264.5) {$\mathtt{i}_{1}^{2}\mkern8mu \mathtt{j}_{5}^{2}\mkern8mu \mathtt{F}_{2}^{2}\mkern8mu \textcolor{black!72}{\mathtt{K}_{1}}$};
+\fill[ink!9] (0,274) rectangle (115,293);
+
+\node[font=\large] at (11,283.5) {\color{ink}$24+18t$};
+\node[font=\large] at (126,283.5) {$\mathtt{l}_{2}^{2}\mkern8mu \mathtt{m}_{4}^{2}\mkern8mu \mathtt{g}_{1}^{2}\mkern8mu \textcolor{black!72}{\mathtt{K}_{1}}$};
+\node[font=\large] at (248,283.5) {$\mathtt{B}_{3}^{2}\mkern8mu \mathtt{D}_{5}^{4}$};
+\node[font=\large] at (378,283.5) {$\mathtt{I}_{6}^{6}\mkern8mu \textcolor{black!72}{\mathtt{C}_{1}}\mkern8mu \textcolor{black!72}{\mathtt{J}_{1}}$};
+
+\draw[ink!20] (115,19)--(115,293);
+\draw[ink!20] (237,19)--(237,293);
+\draw[ink!20] (367,19)--(367,293);
+\draw[ink!40,line width=.4pt](0,86)--(510,86);
+\draw[ink!40,line width=.4pt](0,169)--(510,169);
+\draw[ink!40,line width=.4pt](0,204)--(510,204);
+\draw[ink!40,line width=.4pt](0,239)--(510,239);
+\draw[ink!40,line width=.4pt](0,274)--(510,274);
+\draw[ink!40,line width=.4pt](0,293)--(510,293);
+\end{tikzpicture}}
+\par\smallskip
+\textbf{Chains by initial order.} Delete absent letters and their primes. A bracket with one side left reduces to that side.
+\par
+{\normalsize\thickmuskip=1.8mu \setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.94}%
+\noindent\resizebox*{\linewidth}{59pt}{\begin{tabular}{cllccll}
+\rowcolor{ink}\rule[-3pt]{0pt}{11pt}\thd{Start}&\thd{First chain}&\thd{Second chain}&\cellcolor{white}&\thd{Start}&\thd{First chain}&\thd{Second chain}\\
+\rowcolor{ink!4}\ordcell{13--15,34}&$CHG[C'\mid G']H'$&$AEDBFB'IF'[A'D'E'\mid I']$&\cellcolor{white}&\ordcell{22,36}&$CGE[C'\mid E']G'$&$BDF[A\mid I]HA'J[J'\mid B'D'H']F'I'$\\
+\ordcell{38,54}&$CG[C'\mid G']$&$AD[B\mid H]B'I[A'D'\mid I']H'$&\cellcolor{white}&\ordcell{25,37}&$CBE[B'C'\mid E']$&$D[A\mid FH]A'G[G'\mid D']F'H'$\\
+\rowcolor{ink!4}\ordcell{19}&$DI[D'\mid I']$&$GJB[HMH'\mid B'L]L'G'M'J'$&\cellcolor{white}&\ordcell{26,28}&$CFE[E'\mid C']F'$&$BDHAK[A'GI\mid J]I'B'G'D'J'H'K'$\\
+\ordcell{21,24,29,30}&$DKI[I'\mid D']K'$&$CGJBN[B'L\mid M]L'C'G'M'J'N'$&\cellcolor{white}&\ordcell{35}&$FDI[I'\mid D'F']$&$AGHBEN[B'L\mid ME'A']L'H'G'M'N'$\\
+\arrayrulecolor{ink!50}\hline
+\end{tabular}}\par}
+\smallskip
+\textbf{Shared checks.} From $13$ to $14$ the only changes in successive gaps are $+2,-2,+4$ for $DB,B'I,F'D'$ respectively. From $14$ to $15$ and from $33$ to $34$ (using $15+18(t+1)$ for $33+18t$), the intervals $\mathtt{B,C,D,F,G,I}$ shift one column right, losing the last queen of $\mathtt G$ in both cases and of $\mathtt D$ at $34$. From $26$ to $28$ the first chain shifts by $-2$. From $29$ to $30$ only $\mathtt{I,J,N}$ change, with $\mathtt I$ losing its last queen.
+\topic{4. Two conjectures}
+
+{\normalsize Let $R(n)$ count configurations. Paul Stevens's counts through 17~[7] and later values~[8] give $R(7)<\cdots<R(25)$.\par}
+\begin{minipage}[t]{.54605\linewidth}
+\small\raggedright
+\claimbox{1}{For every $n\ge7$,\\$R(n+1)>R(n)$.}
+\smallskip
+\frameart{\resizebox{\linewidth}{!}{\allcounts}}
+\par\vspace{2pt}\figtext{6}{Orders 7 and 8. Rows count upwards from the mirror.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.43395\linewidth}
+\small\raggedright
+\claimbox{2}{For $n\ge15$ every pair of\\non-attacking queens admits a completion.}
+\smallskip
+\frameart{\resizebox{\linewidth}{!}{\twopieces}}
+\par\vspace{2pt}\figtext{7}{Completing $(11,3),(13,14)$ at order 15.}
+\end{minipage}\par\smallskip
+{\small For completion in the classical problem see [9].\par}\smallskip
+{\small\textbf{Use of AI.} The author used ChatGPT and Claude to find interval arrangements by computer, check the constructions and edit the text.\par}
+
+\topic{References}
+\begingroup\small\setlength{\parskip}{0pt}\setlength{\baselineskip}{10pt}
+\entry{1}{M.-K. Shen and T.-P. Shen, \href{https://doi.org/10.1090/S0002-9904-1962-10842-8}{Research Problem 39}, \emph{Bull. Amer. Math. Soc.} \textbf{68} (1962), 557.}
+\entry{2}{M. Slater, \href{https://doi.org/10.1090/S0002-9904-1963-10907-6}{Research Problem 1}, \emph{Bull. Amer. Math. Soc.} \textbf{69} (1963), 333.}
+\entry{3}{D. A. Klarner, \href{https://doi.org/10.2307/2315273}{The problem of reflecting queens}, \emph{Amer. Math. Monthly} \textbf{74} (1967), 953--955.}
+\entry{4}{J. D. Sebastian, \href{https://doi.org/10.2307/2316435}{Some computer solutions to the reflecting queens problem}, \emph{Amer. Math. Monthly} \textbf{76} (1969), 399--400.}
+\entry{5}{T. Dai and T. Kelly, \href{https://doi.org/10.1017/fms.2025.10097}{On the existence of reflecting $n$-queens configurations}, \emph{Forum Math. Sigma} \textbf{13} (2025), e169.}
+\entry{6}{G. B. Huff, \href{https://doi.org/10.4064/aa-23-2-117-126}{On pairings of the first $2n$ natural numbers}, \emph{Acta Arith.} \textbf{23} (1973), 117--126.}
+\entry{7}{M. Gardner, \href{https://books.google.com/books?id=w3xuQgAACAAJ}{\emph{Fractal Music, Hypercards and More}}, W. H. Freeman, New York, 1992, p. 240, Fig. 106.}
+\entry{8}{OEIS Foundation Inc., \href{https://oeis.org/A007631}{Entry A007631}, \emph{The On-Line Encyclopedia of Integer Sequences}, accessed 31 December 2026.}
+\entry{9}{S. Glock, D. Munh\'a Correia and B. Sudakov, \href{https://doi.org/10.1007/s40687-022-00335-1}{The $n$-queens completion problem}, \emph{Res. Math. Sci.} \textbf{9} (2022), 41.}
+
+\endgroup
+\end{document}

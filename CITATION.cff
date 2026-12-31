@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the preprint using the preferred citation below."
+title: "A Solution to the Reflecting Queens Problem"
+authors:
+  - family-names: "Le-Marechal"
+    given-names: "Gerard"
+    orcid: "https://orcid.org/0009-0007-7028-8467"
+version: "1.0.0"
+keywords:
+  - reflecting queens
+  - non-attacking queens
+  - combinatorial number theory
+  - permutations
+  - Slater's conjecture
+preferred-citation:
+  type: unpublished
+  status: preprint
+  title: "A Solution to the Reflecting Queens Problem"
+  authors:
+    - family-names: "Le-Marechal"
+      given-names: "Gerard"
+      orcid: "https://orcid.org/0009-0007-7028-8467"
+  year: 2026
+  version: "1.0.0"
+  notes: "Preprint"
