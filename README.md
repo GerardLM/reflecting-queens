@@ -1,5 +1,7 @@
 # A Solution to the Reflecting Queens Problem
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25831570.svg)](https://doi.org/10.5281/zenodo.25831570)
+
 **Gerard Le-Marechal** · [ORCID 0009-0007-7028-8467](https://orcid.org/0009-0007-7028-8467) · 31 December 2026 · Preprint · Version 1.0.0
 
 [Read the paper (PDF, 3 pages)](Reflecting_Queens.pdf) · [LaTeX source](Reflecting_Queens.tex) · [Citation](CITATION.cff)
@@ -42,7 +44,8 @@ pdflatex -halt-on-error Reflecting_Queens.tex
 
 ## Citation
 
-Le-Marechal, Gerard (2026). *A Solution to the Reflecting Queens Problem*. Preprint, version 1.0.0.
+Le-Marechal, Gerard (2026). *A Solution to the Reflecting Queens Problem*.
+Zenodo. https://doi.org/10.5281/zenodo.25831570
 
 ## Use of AI
 
